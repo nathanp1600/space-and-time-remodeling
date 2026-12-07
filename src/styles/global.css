@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+    --color-obsidian: #111315;
+    --color-charcoal: #1b1f24;
+    --color-offwhite: #f4f5f7;
+    --color-silver: #c4c9d1;
+    --color-silver-hover: #dde1e7;
+    --color-silver-dark: #636b78;
+
+    --font-serif: "Playfair Display", Georgia, serif;
+    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: #ffffff;
+        color: var(--color-obsidian);
+        font-family: var(--font-sans);
+    }
+}

@@ -1,16 +1,813 @@
 ---
+import fs from "node:fs";
+import path from "node:path";
+import Layout from "../layouts/Layout.astro";
+
+type Review = { author: string; date: string; text: string };
+type HourRow = { day: string; time: string };
+type GalleryItem = {
+  type: "image" | "video";
+  src: string;
+  label: string;
+  badge: "BEFORE" | "AFTER" | "VIDEO";
+};
+
+// ============================================================
+// CLIENT DETAILS
+// ============================================================
+const business = {
+  name: "Space and Time Remodeling",
+  logoUrl: "/images/logo1.png",
+  regionTag: "SAN ANTONIO AREA · QUALITY CRAFTSMANSHIP",
+  phoneDisplay: "210-505-9125",
+  phoneHref: "tel:+12105059125",
+  serviceArea:
+    "San Antonio, Alamo Heights, Stone Oak, Helotes, Boerne, New Braunfels, and surrounding areas.",
+  googleReviewsUrl: "https://google.com",
+  heroImage:
+    "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1800&q=80",
+};
+
+const services = [
+  {
+    num: "01",
+    title: "Kitchen Remodeling",
+    desc: "Cabinetry, countertops, layouts, and complete kitchen transformations.",
+    image:
+      "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    num: "02",
+    title: "Bathroom Remodeling",
+    desc: "Thoughtful renovations, tile, custom showers, and finishing details.",
+    image:
+      "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    num: "03",
+    title: "Flooring",
+    desc: "Professional hardwood, vinyl plank, and tile installation with durable finishes.",
+    image:
+      "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    num: "04",
+    title: "Roofing & Exteriors",
+    desc: "Complete roof replacements, repairs, siding, and exterior protection.",
+    image:
+      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80",
+  },
+];
+
+// ============================================================
+// GALLERY (11 local photos + auto-loaded .mp4 files in /public/videos/)
+// ============================================================
+const photoGallery: GalleryItem[] = [
+  { type: "image", src: "/images/gallery/kitchenafter1.jpg", label: "Kitchen Remodel", badge: "AFTER" },
+  { type: "image", src: "/images/gallery/bathroomafter1.jpg", label: "Bathroom Remodel", badge: "AFTER" },
+  { type: "image", src: "/images/gallery/livingbefore1.jpg", label: "Living Area", badge: "BEFORE" },
+  { type: "image", src: "/images/gallery/livingafter1.jpg", label: "Living Area", badge: "AFTER" },
+  { type: "image", src: "/images/gallery/livingbefore2.jpg", label: "Living Area", badge: "BEFORE" },
+  { type: "image", src: "/images/gallery/livingafter2.jpg", label: "Living Area", badge: "AFTER" },
+  { type: "image", src: "/images/gallery/livingafter3.jpg", label: "Living Area", badge: "AFTER" },
+  { type: "image", src: "/images/gallery/roofbefore1.jpg", label: "Roofing", badge: "BEFORE" },
+  { type: "image", src: "/images/gallery/roofafter1.jpg", label: "Roofing", badge: "AFTER" },
+  { type: "image", src: "/images/gallery/roofbefore2.jpg", label: "Roofing", badge: "BEFORE" },
+  { type: "image", src: "/images/gallery/roofafter2.jpg", label: "Roofing", badge: "AFTER" },
+];
+
+const videoDir = path.join(process.cwd(), "public", "videos");
+const videoGallery: GalleryItem[] = fs.existsSync(videoDir)
+  ? fs
+      .readdirSync(videoDir)
+      .filter((file) => /\.mp4$/i.test(file))
+      .sort()
+      .map((file, i) => ({
+        type: "video" as const,
+        src: `/videos/${file}`,
+        label: `Project Walkthrough ${i + 1}`,
+        badge: "VIDEO" as const,
+      }))
+  : [];
+
+const gallery: GalleryItem[] = [...videoGallery, ...photoGallery];
+
+// Split gallery items into groups of 4 for the 2x2 square grid carousel
+const galleryPages: GalleryItem[][] = [];
+for (let i = 0; i < gallery.length; i += 4) {
+  galleryPages.push(gallery.slice(i, i + 4));
+}
+
+// Nullified until real details are provided
+const reviews: Review[] = [
+  {
+    author: "Carlos ",
+    date: "2 weeks ago",
+    text: "empty",
+  },
+  {
+    author: "Jessica R.",
+    date: "1 month ago",
+    text: "empty",
+  },
+  {
+    author: "David ",
+    date: "2 months ago",
+    text: "empty",
+  },
+];const hours = null as HourRow[] | null;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title={`${business.name} | Quality Craftsmanship`}>
+  <!-- ================= TALLER LIGHT STICKY HEADER ================= -->
+  <header
+    class="sticky top-0 z-40 border-b border-silver/60 bg-white/95 backdrop-blur-md"
+  >
+    <div
+      class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 sm:py-5"
+    >
+      <!-- Logo -->
+      <a href="#home" class="flex shrink-0 items-center">
+        <img
+          src={business.logoUrl}
+          alt={business.name}
+          class="h-14 w-auto object-contain sm:h-16"
+        />
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav
+        class="hidden items-center gap-8 text-[11px] font-semibold tracking-[0.16em] text-obsidian/80 md:flex"
+      >
+        <a href="#home" class="transition hover:text-silver-dark">HOME</a>
+        <a href="#services" class="transition hover:text-silver-dark">SERVICES</a>
+        <a href="#gallery" class="transition hover:text-silver-dark">GALLERY</a>
+        <a href="#about" class="transition hover:text-silver-dark">ABOUT US</a>
+        <a href="#contact" class="transition hover:text-silver-dark">CONTACT</a>
+      </nav>
+
+      <!-- Desktop CTA -->
+      <a
+        href={business.phoneHref}
+        class="hidden border border-obsidian bg-obsidian px-5 py-3 text-[11px] font-semibold tracking-[0.14em] text-white transition hover:border-silver-dark hover:bg-silver-dark md:inline-block"
+      >
+        CALL {business.phoneDisplay}
+      </a>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobile-menu-btn"
+        aria-label="Toggle Menu"
+        class="border border-silver p-2.5 text-obsidian md:hidden"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div
+      id="mobile-menu"
+      class="hidden border-t border-silver/50 bg-white px-6 py-5 md:hidden"
+    >
+      <div class="flex flex-col gap-4 text-xs font-medium tracking-[0.16em] text-obsidian">
+        <a href="#home" class="mobile-link hover:text-silver-dark">HOME</a>
+        <a href="#services" class="mobile-link hover:text-silver-dark">SERVICES</a>
+        <a href="#gallery" class="mobile-link hover:text-silver-dark">GALLERY</a>
+        <a href="#about" class="mobile-link hover:text-silver-dark">ABOUT US</a>
+        <a href="#contact" class="mobile-link hover:text-silver-dark">CONTACT</a>
+        <a
+          href={business.phoneHref}
+          class="mt-2 bg-obsidian px-4 py-3 text-center font-semibold text-white"
+        >
+          CALL {business.phoneDisplay}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO (#home) ================= -->
+    <section
+      id="home"
+      class="relative flex min-h-[82vh] items-center overflow-hidden bg-offwhite"
+    >
+      <img
+        src={business.heroImage}
+        alt="Featured remodeling project"
+        class="absolute inset-0 h-full w-full object-cover object-center opacity-35"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/25"
+      >
+      </div>
+
+      <div class="relative mx-auto w-full max-w-6xl px-6 py-24">
+        <div class="max-w-xl">
+          <p
+            class="mb-5 text-[11px] font-semibold tracking-[0.22em] text-silver-dark uppercase"
+          >
+            {business.regionTag}
+          </p>
+          <h1
+            class="font-serif text-5xl leading-[1.08] font-semibold text-obsidian sm:text-6xl md:text-7xl"
+          >
+            We Build the<br />Way You<br />Imagined It.
+          </h1>
+          <p class="mt-6 max-w-md text-sm leading-relaxed text-neutral-700 sm:text-base">
+            From inspired renovations to thoughtfully crafted outdoor spaces, we
+            bring your vision to life with skill, precision, and attention to
+            every detail.
+          </p>
+
+          <div class="mt-9 flex flex-wrap gap-4">
+            <a
+              href={business.phoneHref}
+              class="bg-obsidian px-6 py-3.5 text-[11px] font-semibold tracking-[0.14em] text-white transition hover:bg-silver-dark"
+            >
+              CALL FOR A FREE ESTIMATE &rarr;
+            </a>
+            <a
+              href="#gallery"
+              class="border border-obsidian/30 bg-white/70 px-6 py-3.5 text-[11px] font-semibold tracking-[0.14em] text-obsidian backdrop-blur-xs transition hover:border-obsidian hover:bg-white"
+            >
+              EXPLORE OUR WORK
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SERVICES (#services) ================= -->
+    <section id="services" class="scroll-mt-24 bg-white py-24 text-obsidian">
+      <div class="mx-auto max-w-6xl px-6">
+        <div
+          class="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end"
+        >
+          <div>
+            <h2 class="font-serif text-4xl text-obsidian sm:text-5xl">
+              Services
+            </h2>
+          </div>
+          <p class="max-w-md text-sm leading-relaxed text-neutral-600">
+            Comprehensive construction and remodeling services tailored to your
+            needs — from focused updates to complete home transformations.
+          </p>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            services.map((service) => (
+              <article class="group overflow-hidden border border-silver/60 bg-offwhite transition hover:border-silver-dark">
+                <div class="aspect-[16/10] overflow-hidden bg-neutral-200">
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    loading="lazy"
+                    class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div class="p-6">
+                  <span class="text-[11px] font-semibold tracking-[0.18em] text-silver-dark">
+                    {service.num}
+                  </span>
+                  <h3 class="mt-2 font-serif text-xl text-obsidian">
+                    {service.title}
+                  </h3>
+                  <p class="mt-2.5 text-xs leading-relaxed text-neutral-600">
+                    {service.desc}
+                  </p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GALLERY (#gallery — 2x2 Square Grid Carousel) ================= -->
+    <section id="gallery" class="scroll-mt-24 bg-obsidian py-20 text-white">
+      <div class="mx-auto max-w-6xl px-6">
+        <!-- Header & Carousel Controls -->
+        <div
+          class="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end"
+        >
+          <div>
+            <p class="mb-2 text-[11px] font-medium tracking-[0.22em] text-silver uppercase">
+              SELECTED WORK
+            </p>
+            <h2 class="font-serif text-4xl text-white sm:text-5xl">
+              Built with Purpose.
+            </h2>
+            <p class="mt-3 max-w-md text-sm text-neutral-400">
+              Click any photo or video to view full screen. Use the arrows to
+              browse more projects.
+            </p>
+          </div>
+
+          {
+            galleryPages.length > 1 && (
+              <div class="flex items-center gap-3 self-start sm:self-end">
+                <span
+                  id="gal-counter"
+                  class="mr-1 font-mono text-xs tracking-widest text-neutral-400"
+                >
+                  1 / {galleryPages.length}
+                </span>
+                <button
+                  id="gal-prev"
+                  type="button"
+                  aria-label="Previous gallery grid"
+                  class="border border-white/20 bg-charcoal px-4 py-2.5 text-xs text-white transition hover:border-silver hover:bg-silver hover:text-obsidian"
+                >
+                  &larr;
+                </button>
+                <button
+                  id="gal-next"
+                  type="button"
+                  aria-label="Next gallery grid"
+                  class="border border-white/20 bg-charcoal px-4 py-2.5 text-xs text-white transition hover:border-silver hover:bg-silver hover:text-obsidian"
+                >
+                  &rarr;
+                </button>
+              </div>
+            )
+          }
+        </div>
+
+        <!-- Single 2x2 Square Grid Viewport -->
+        <div
+          id="gallery-slider"
+          class="mx-auto max-w-[620px] border border-white/10 bg-charcoal p-3 sm:p-4"
+        >
+          {
+            galleryPages.map((pageItems, pageIndex) => (
+              <div
+                class:list={[
+                  "gallery-page grid-cols-2 gap-3 sm:gap-4",
+                  pageIndex === 0 ? "grid" : "hidden",
+                ]}
+                data-page={pageIndex}
+              >
+                {pageItems.map((item) => (
+                  <button
+                    type="button"
+                    data-lightbox-type={item.type}
+                    data-lightbox-src={item.src}
+                    data-lightbox-label={`${item.label} (${item.badge})`}
+                    class="gallery-trigger group relative aspect-square w-full overflow-hidden border border-white/10 bg-obsidian text-left"
+                  >
+                    {item.type === "video" ? (
+                      <video
+                        src={`${item.src}#t=0.5`}
+                        muted
+                        playsinline
+                        preload="metadata"
+                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <img
+                        src={item.src}
+                        alt={`${item.label} - ${item.badge}`}
+                        loading="lazy"
+                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    )}
+
+                    <span
+                      class:list={[
+                        "absolute top-2.5 right-2.5 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase",
+                        item.badge === "BEFORE"
+                          ? "border border-white/25 bg-obsidian/80 text-neutral-300"
+                          : "border border-silver/50 bg-obsidian/90 text-silver",
+                      ]}
+                    >
+                      {item.type === "video" ? "▶ VIDEO" : item.badge}
+                    </span>
+
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3">
+                      <span class="text-xs tracking-wide text-silver-hover">
+                        {item.label}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+
+        <!-- Page Indicator Dots -->
+        {
+          galleryPages.length > 1 && (
+            <div class="mt-6 flex items-center justify-center gap-2.5">
+              {galleryPages.map((_, pageIndex) => (
+                <button
+                  type="button"
+                  aria-label={`View gallery page ${pageIndex + 1}`}
+                  data-dot-index={pageIndex}
+                  class:list={[
+                    "gallery-dot h-2 transition-all",
+                    pageIndex === 0
+                      ? "w-7 bg-silver"
+                      : "w-2 bg-white/25 hover:bg-white/50",
+                  ]}
+                />
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- ================= ABOUT US & REVIEWS (#about) ================= -->
+    <section id="about" class="scroll-mt-24 bg-offwhite py-24 text-obsidian">
+      <div class="mx-auto max-w-6xl px-6">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <h2 class="font-serif text-4xl leading-tight text-obsidian sm:text-5xl">
+              About us.
+            </h2>
+
+            <p class="mt-6 text-sm leading-relaxed text-neutral-700">
+              At {business.name}, we provide reliable residential and commercial
+              remodeling backed by straightforward communication and lasting
+              workmanship.
+            </p>
+            <p class="mt-4 text-sm leading-relaxed text-neutral-600">
+              We believe every project deserves personalized solutions, quality
+              finishes, and attention from start to finish. Your ideas, your
+              space, your project — built your way.
+            </p>
+
+            <div class="mt-10 flex gap-12 border-t border-silver/70 pt-8">
+              <div>
+                <span class="block font-serif text-3xl text-silver-dark">5+</span>
+                <span class="mt-1 block text-xs text-neutral-600">
+                  Years of experience
+                </span>
+              </div>
+              <div>
+                <span class="block font-serif text-3xl text-silver-dark">TX</span>
+                <span class="mt-1 block text-xs text-neutral-600">
+                  Locally serving our communities
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rotating Google Reviews (Nullified) -->
+        <div class="mt-20 border-t border-silver/70 pt-16">
+          <div
+            class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+          >
+            <div>
+              <p class="text-[11px] font-semibold tracking-[0.22em] text-silver-dark uppercase">
+                GOOGLE REVIEWS
+              </p>
+              <h3 class="mt-2 font-serif text-3xl text-obsidian">
+                What Clients Say
+              </h3>
+            </div>
+            {
+              reviews && reviews.length > 1 && (
+                <div class="flex items-center gap-3">
+                  <button
+                    id="rev-prev"
+                    aria-label="Previous review"
+                    class="border border-silver bg-white px-3.5 py-2 text-xs text-obsidian transition hover:border-obsidian hover:bg-obsidian hover:text-white"
+                  >
+                    &larr;
+                  </button>
+                  <button
+                    id="rev-next"
+                    aria-label="Next review"
+                    class="border border-silver bg-white px-3.5 py-2 text-xs text-obsidian transition hover:border-obsidian hover:bg-obsidian hover:text-white"
+                  >
+                    &rarr;
+                  </button>
+                </div>
+              )
+            }
+          </div>
+
+          <div class="relative overflow-hidden border border-silver/70 bg-white p-8 shadow-sm sm:p-10">
+            {
+              reviews && reviews.length > 0 ? (
+                reviews.map((review, index) => (
+                  <div
+                    class:list={[
+                      "review-slide transition-opacity duration-500",
+                      index === 0 ? "block" : "hidden",
+                    ]}
+                    data-index={index}
+                  >
+                    <div class="mb-4 flex items-center gap-1 text-silver-dark">
+                      <span>&#9733;</span>
+                      <span>&#9733;</span>
+                      <span>&#9733;</span>
+                      <span>&#9733;</span>
+                      <span>&#9733;</span>
+                    </div>
+                    <blockquote class="font-serif text-xl leading-relaxed text-obsidian sm:text-2xl">
+                      "{review.text}"
+                    </blockquote>
+                    <div class="mt-6 flex items-center justify-between text-xs text-neutral-500">
+                      <span>
+                        <strong class="font-semibold text-obsidian">
+                          {review.author}
+                        </strong>{" "}
+                        &middot; {review.date}
+                      </span>
+                      <a
+                        href={business.googleReviewsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-semibold tracking-[0.12em] text-silver-dark uppercase hover:text-obsidian hover:underline"
+                      >
+                        Read on Google &rarr;
+                      </a>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p class="font-mono text-sm text-neutral-500">null</p>
+              )
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT & HOURS (#contact — Phone Only) ================= -->
+    <section id="contact" class="scroll-mt-24 bg-obsidian py-24 text-white">
+      <div class="mx-auto max-w-6xl px-6">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <!-- Left Info: Business Hours (Nullified) & Service Area -->
+          <div class="lg:col-span-6">
+            <h2 class="font-serif text-4xl leading-tight text-white sm:text-5xl">
+              Ready to start your project?
+            </h2>
+            <p class="mt-5 text-sm leading-relaxed text-neutral-400">
+              From kitchens, bathrooms, flooring, roofing,
+              or full remodel, reach out directly by phone or text to talk through your
+              ideas.
+            </p>
+
+            <div class="mt-8 space-y-6">
+              <div>
+                <h3 class="text-xs font-semibold tracking-wider text-silver uppercase">
+                  Business Hours
+                </h3>
+                {
+                  hours && hours.length > 0 ? (
+                    <ul class="mt-2.5 space-y-2 text-sm text-neutral-300">
+                      {hours.map((row) => (
+                        <li class="flex max-w-xs justify-between border-b border-white/10 pb-1.5">
+                          <span>{row.day}</span>
+                          <span class="font-medium text-white">{row.time}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p class="mt-2 font-mono text-sm text-neutral-400">null</p>
+                  )
+                }
+              </div>
+
+              <div>
+                <h3 class="text-xs font-semibold tracking-wider text-silver uppercase">
+                  Service Area
+                </h3>
+                <p class="mt-1.5 max-w-md text-sm leading-relaxed text-neutral-400">
+                  {business.serviceArea}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: Direct Call CTA -->
+          <div class="border border-silver/30 bg-charcoal p-8 text-center shadow-2xl sm:p-12 lg:col-span-6">
+            <div class="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-silver/40 bg-obsidian text-silver">
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"
+                ></path>
+              </svg>
+            </div>
+
+            <h3 class="font-serif text-2xl leading-snug text-white sm:text-3xl">
+              Want a free estimate?<br />Give us a call!
+            </h3>
+
+            <a
+              href={business.phoneHref}
+              class="mt-6 block font-serif text-4xl tracking-tight text-silver transition hover:text-white sm:text-5xl"
+            >
+              {business.phoneDisplay}
+            </a>
+
+            <a
+              href={business.phoneHref}
+              class="mt-8 inline-block w-full bg-silver px-6 py-4 text-xs font-semibold tracking-[0.16em] text-obsidian uppercase transition hover:bg-silver-hover"
+            >
+              Tap to Call Now
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER (No Trademark/Copyright) ================= -->
+  <footer class="border-t border-silver/60 bg-white py-10 text-center text-xs text-neutral-500">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
+      <span class="font-medium text-obsidian">{business.name}</span>
+      <a
+        href={business.phoneHref}
+        class="font-semibold text-obsidian hover:text-silver-dark hover:underline"
+      >
+        {business.phoneDisplay}
+      </a>
+    </div>
+  </footer>
+
+  <!-- ================= PHOTO & VIDEO LIGHTBOX MODAL ================= -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 backdrop-blur-xs"
+  >
+    <button
+      id="lightbox-close"
+      aria-label="Close gallery preview"
+      class="absolute top-6 right-6 text-3xl text-white hover:text-silver"
+    >
+      &times;
+    </button>
+    <div class="w-full max-w-4xl">
+      <div id="lightbox-content" class="overflow-hidden bg-black"></div>
+      <p id="lightbox-caption" class="mt-3 text-center text-sm text-neutral-300"></p>
+    </div>
+  </div>
+
+  <!-- ================= INTERACTIVITY (Menu, Gallery Carousel, Reviews, Lightbox) ================= -->
+  <script>
+    // Mobile Menu
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+    menuBtn?.addEventListener("click", () => {
+      mobileMenu?.classList.toggle("hidden");
+    });
+    document.querySelectorAll(".mobile-link").forEach((link) => {
+      link.addEventListener("click", () => mobileMenu?.classList.add("hidden"));
+    });
+
+    // 2x2 Gallery Grid Carousel
+    const galleryPages = document.querySelectorAll<HTMLElement>(".gallery-page");
+    const galleryDots = document.querySelectorAll<HTMLElement>(".gallery-dot");
+    const galleryCounter = document.getElementById("gal-counter");
+    const gallerySlider = document.getElementById("gallery-slider");
+
+    if (galleryPages.length > 1) {
+      let currentGalleryPage = 0;
+
+      const showGalleryPage = (index: number) => {
+        currentGalleryPage = (index + galleryPages.length) % galleryPages.length;
+
+        galleryPages.forEach((page, i) => {
+          page.classList.toggle("hidden", i !== currentGalleryPage);
+          page.classList.toggle("grid", i === currentGalleryPage);
+        });
+
+        galleryDots.forEach((dot, i) => {
+          const active = i === currentGalleryPage;
+          dot.classList.toggle("w-7", active);
+          dot.classList.toggle("bg-silver", active);
+          dot.classList.toggle("w-2", !active);
+          dot.classList.toggle("bg-white/25", !active);
+        });
+
+        if (galleryCounter) {
+          galleryCounter.textContent = `${currentGalleryPage + 1} / ${galleryPages.length}`;
+        }
+      };
+
+      document.getElementById("gal-prev")?.addEventListener("click", () => {
+        showGalleryPage(currentGalleryPage - 1);
+      });
+      document.getElementById("gal-next")?.addEventListener("click", () => {
+        showGalleryPage(currentGalleryPage + 1);
+      });
+
+      galleryDots.forEach((dot) => {
+        dot.addEventListener("click", () => {
+          const idx = Number(dot.dataset.dotIndex || 0);
+          showGalleryPage(idx);
+        });
+      });
+
+      // Touch swipe support for mobile
+      let touchStartX = 0;
+      gallerySlider?.addEventListener(
+        "touchstart",
+        (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        },
+        { passive: true },
+      );
+      gallerySlider?.addEventListener(
+        "touchend",
+        (e) => {
+          const diff = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(diff) > 50) {
+            showGalleryPage(diff < 0 ? currentGalleryPage + 1 : currentGalleryPage - 1);
+          }
+        },
+        { passive: true },
+      );
+    }
+
+    // Rotating Google Reviews (only activates once 2+ reviews exist)
+    const slides = document.querySelectorAll<HTMLElement>(".review-slide");
+    if (slides.length > 1) {
+      let currentSlide = 0;
+
+      const showSlide = (index: number) => {
+        currentSlide = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("hidden", i !== currentSlide);
+          slide.classList.toggle("block", i === currentSlide);
+        });
+      };
+
+      let reviewTimer = window.setInterval(() => showSlide(currentSlide + 1), 6000);
+      const resetTimer = () => {
+        clearInterval(reviewTimer);
+        reviewTimer = window.setInterval(() => showSlide(currentSlide + 1), 6000);
+      };
+
+      document.getElementById("rev-prev")?.addEventListener("click", () => {
+        showSlide(currentSlide - 1);
+        resetTimer();
+      });
+      document.getElementById("rev-next")?.addEventListener("click", () => {
+        showSlide(currentSlide + 1);
+        resetTimer();
+      });
+    }
+
+    // Photo & Video Lightbox
+    const lightbox = document.getElementById("lightbox");
+    const lightboxContent = document.getElementById("lightbox-content");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+
+    function closeLightbox() {
+      if (!lightbox || !lightboxContent) return;
+      lightbox.classList.add("hidden");
+      lightbox.classList.remove("flex");
+      lightboxContent.innerHTML = "";
+    }
+
+    document.querySelectorAll<HTMLElement>(".gallery-trigger").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.dataset.lightboxType;
+        const src = btn.dataset.lightboxSrc || "";
+        const label = btn.dataset.lightboxLabel || "";
+        if (!lightbox || !lightboxContent || !lightboxCaption) return;
+
+        lightboxContent.innerHTML =
+          type === "video"
+            ? `<video src="${src}" controls autoplay class="max-h-[80vh] w-full"></video>`
+            : `<img src="${src}" alt="${label}" class="max-h-[80vh] w-full object-contain" />`;
+
+        lightboxCaption.textContent = label;
+        lightbox.classList.remove("hidden");
+        lightbox.classList.add("flex");
+      });
+    });
+
+    document
+      .getElementById("lightbox-close")
+      ?.addEventListener("click", closeLightbox);
+    lightbox?.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLightbox();
+    });
+  </script>
+</Layout>
