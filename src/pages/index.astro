@@ -17,8 +17,9 @@ type GalleryItem = {
 // ============================================================
 const business = {
   name: "Space and Time Remodeling",
-  logoUrl: "/images/logo1.png",
-  regionTag: "SAN ANTONIO AREA · QUALITY CRAFTSMANSHIP",
+  logoIconUrl: "/images/logo-stars.png",
+  logoTextUrl: "/images/logo-text.png",
+  regionTag: "SAN ANTONIO AREA ·  SPACE & TIME REMODELING",
   phoneDisplay: "210-505-9125",
   phoneHref: "tel:+12105059125",
   serviceArea:
@@ -127,11 +128,18 @@ const reviews: Review[] = [
       class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 sm:py-5"
     >
       <!-- Logo -->
-      <a href="#home" class="flex shrink-0 items-center">
+<!-- Split Logo (Stars Box + Text Rectangle) -->
+      <a href="#home" class="flex shrink-0 items-center gap-2.5 sm:gap-3">
         <img
-          src={business.logoUrl}
+          src={business.logoIconUrl}
+          alt=""
+          aria-hidden="true"
+          class="h-12 w-12 shrink-0 object-contain mix-blend-multiply sm:h-14 sm:w-14"
+        />
+        <img
+          src={business.logoTextUrl}
           alt={business.name}
-          class="h-14 w-auto object-contain sm:h-16"
+          class="h-7 w-auto object-contain mix-blend-multiply sm:h-9"
         />
       </a>
 
