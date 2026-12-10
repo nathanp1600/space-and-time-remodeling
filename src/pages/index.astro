@@ -39,21 +39,21 @@ const services = [
   {
     num: "02",
     title: "Bathroom Remodeling",
-    desc: "Thoughtful renovations, tile, custom showers, and finishing details.",
+    desc: "Updated vanities, showers, tilework, and fixtures built for daily reliability.",
     image:
       "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=900&q=80",
   },
   {
     num: "03",
     title: "Flooring",
-    desc: "Professional hardwood, vinyl plank, and tile installation with durable finishes.",
+    desc: "Hardwood, vinyl plank, and tile installed level with tight seams and durable wear.",
     image:
       "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?auto=format&fit=crop&w=900&q=80",
   },
   {
     num: "04",
     title: "Roofing & Exteriors",
-    desc: "Complete roof replacements, repairs, siding, and exterior protection.",
+    desc: "Roof replacements, leak repairs, and exterior updates built to hold up in Texas weather.",
     image:
       "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80",
   },
@@ -125,7 +125,10 @@ const reviews: Review[] = [
     date: "2026",
     text: "Great experience! the team repaired our ceiling and did the painting. The results look good. They were professional and kept everything clean. You cannot even tell there was any damage before very high-quality work. I would definitely recommend them.",
   },
-];const hours = null as HourRow[] | null;
+];const hours: HourRow[] = [
+    { day: "Monday – Saturday", time: "7:00 AM – 6:00 PM" },
+    { day: "Sunday", time: "Closed" },
+  ];
 ---
 
 <Layout title={`${business.name} | Quality Craftsmanship`}>
@@ -237,9 +240,7 @@ const reviews: Review[] = [
             Professional Remodeling for your Space.
           </h1>
           <p class="mt-6 max-w-md text-sm leading-relaxed text-neutral-700 sm:text-base">
-            From inspired renovations to thoughtfully crafted outdoor spaces, we
-            bring your vision to life with skill, precision, and attention to
-            every detail.
+            From inspired renovations to thoughtful living spaces, we bring your ideas to life with careful planning and clean workmanship. We take our time getting the details right so you feel confident in every step of the project.
           </p>
 
           <div class="mt-9 flex flex-wrap gap-4">
@@ -272,8 +273,7 @@ const reviews: Review[] = [
             </h2>
           </div>
           <p class="max-w-md text-sm leading-relaxed text-neutral-600">
-            Comprehensive construction and remodeling services tailored to your
-            needs — from focused updates to complete home transformations.
+Practical remodeling and repair work built around what your home actually needs—from quick fixes to full-room upgrades.
           </p>
         </div>
 
