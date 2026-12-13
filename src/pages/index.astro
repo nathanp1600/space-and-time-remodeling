@@ -26,6 +26,7 @@ const business = {
     "San Antonio, Alamo Heights, Stone Oak, Helotes, Boerne, New Braunfels, and surrounding areas.",
   googleReviewsUrl: "https://www.google.com/search?q=%0D%0ASpace+and+Time+Remodeling+Inc.%0D%0A+reviews#lrd=0xa7144cce8a1f69f1:0x710569677b719f0c,1,,,,",
    heroImage: "/images/gallery/outsidehouse.jpeg",
+   googleWriteReviewUrl: ""
 };
 
 const services = [
@@ -56,6 +57,13 @@ const services = [
     desc: "Roof replacements, leak repairs, and exterior updates built to hold up in Texas weather.",
     image:
       "/images/gallery/outsidehouse2.jpg",
+  },
+  {
+    num: "05",
+    title: "Residential and Commercial cleaning",
+    desc: "Deep cleaning, disinfecting, carpet cleaning, and more general cleaning services",
+    image:
+      "/images/gallery/cleaning.jpg",
   },
 ];
 
@@ -596,6 +604,30 @@ Practical remodeling and repair work built around what your home actually needsâ
                 <p class="font-mono text-sm text-neutral-500">null</p>
               )
             }
+          </div>
+          <!-- LEAVE US A REVIEW -->
+          <div class="mt-8 flex flex-col items-start justify-between gap-6 border border-neutral-200 bg-neutral-50 p-6 sm:flex-row sm:items-center sm:p-8">
+            <div class="max-w-xl">
+              <p class="text-xs font-medium uppercase tracking-[0.2em] text-neutral-500">
+                Share Your Experience
+              </p>
+              <h3 class="mt-2 font-serif text-2xl font-normal tracking-tight text-neutral-950 sm:text-3xl">
+                Satisfied with our service? Leave us a review.
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-neutral-600">
+                Your feedback means a lot to our family business and helps other San Antonio
+                homeowners feel confident choosing Space and Time Remodeling.
+              </p>
+            </div>
+
+            <a
+              href={business.googleWriteReviewUrl || business.googleReviewsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex shrink-0 items-center justify-center bg-neutral-950 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-neutral-800"
+            >
+              Leave a Google Review â†’
+            </a>
           </div>
         </div>
       </div>
